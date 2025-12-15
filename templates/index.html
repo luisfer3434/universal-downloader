@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UnivDownloader - Unduh Video Tanpa Batas</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="bg-slate-900 text-white font-inter min-h-screen flex flex-col relative overflow-hidden">
+
+    <div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10">
+        <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-blue-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
+        <div class="absolute top-[-10%] right-[-10%] w-96 h-96 bg-purple-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+    </div>
+
+    <nav class="w-full p-6 flex justify-between items-center z-10">
+        <div class="text-2xl font-bold tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">
+            UnivDownloader
+        </div>
+        <div class="hidden md:flex gap-4 text-sm text-slate-400">
+            <span class="hover:text-white cursor-pointer transition">Cara Pakai</span>
+            <span class="hover:text-white cursor-pointer transition">Tentang</span>
+        </div>
+    </nav>
+
+    <main class="flex-grow flex flex-col items-center justify-center px-4 w-full max-w-4xl mx-auto text-center z-10">
+        
+        <div class="mb-10 space-y-4 animate-fade-in-up">
+            <h1 class="text-4xl md:text-6xl font-extrabold leading-tight">
+                Unduh Video dari <br>
+                <span class="text-blue-500">Manapun</span> Anda Mau.
+            </h1>
+            <p class="text-slate-400 text-lg md:text-xl max-w-2xl mx-auto">
+                Salin tautan dari YouTube, TikTok, Instagram, atau Twitter dan unduh dalam hitungan detik. Gratis dan tanpa iklan.
+            </p>
+        </div>
+
+        <div class="w-full max-w-2xl relative group animate-fade-in-up animation-delay-100">
+            <div class="absolute -inset-1 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
+            <div class="relative flex items-center bg-slate-800 rounded-xl p-2 shadow-2xl border border-slate-700">
+                <input type="text" id="urlInput" 
+                    class="flex-grow bg-transparent text-white placeholder-slate-500 px-4 py-3 focus:outline-none text-lg"
+                    placeholder="Tempel tautan video di sini...">
+                
+                <button id="pasteBtn" class="p-3 text-slate-400 hover:text-white transition hidden md:block" title="Tempel dari Clipboard">
+                    <i class="ph ph-clipboard-text text-2xl"></i>
+                </button>
+
+                <button id="searchBtn" class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-lg font-semibold transition flex items-center gap-2">
+                    <span>Proses</span>
+                    <i class="ph ph-arrow-right font-bold"></i>
+                </button>
+            </div>
+            <p id="errorMsg" class="text-red-400 text-sm mt-3 text-left hidden"></p>
+        </div>
+
+        <div id="loadingSection" class="hidden mt-12">
+            <div class="loader ease-linear rounded-full border-4 border-t-4 border-slate-700 h-12 w-12 mb-4 mx-auto"></div>
+            <p class="text-slate-400 animate-pulse">Sedang mengambil metadata...</p>
+        </div>
+
+        <div id="resultSection" class="hidden w-full max-w-3xl mt-12 bg-slate-800/50 backdrop-blur-md border border-slate-700 rounded-2xl p-6 md:p-8 text-left animate-fade-in-up">
+            <div class="flex flex-col md:flex-row gap-6">
+                <div class="w-full md:w-1/3">
+                    <img id="videoThumb" src="" alt="Thumbnail" class="w-full rounded-lg shadow-lg aspect-video object-cover">
+                </div>
+
+                <div class="w-full md:w-2/3 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span id="videoSource" class="text-xs font-bold px-2 py-1 bg-blue-600/20 text-blue-400 rounded uppercase">SOURCE</span>
+                            <span id="videoDuration" class="text-xs text-slate-400 flex items-center gap-1">
+                                <i class="ph ph-clock"></i> <span id="durationText">00:00</span>
+                            </span>
+                        </div>
+                        <h2 id="videoTitle" class="text-xl font-bold line-clamp-2 mb-4">Judul Video Disini</h2>
+                    </div>
+
+                    <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-700/50">
+                        <label class="text-xs text-slate-400 uppercase font-semibold mb-2 block">Pilih Kualitas</label>
+                        <div class="flex gap-2">
+                            <select id="formatSelect" class="flex-grow bg-slate-800 text-white border border-slate-600 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500">
+                                </select>
+                            <button id="downloadBtn" class="bg-green-600 hover:bg-green-500 text-white px-6 py-2 rounded-lg font-semibold transition flex items-center gap-2">
+                                <i class="ph ph-download-simple font-bold"></i>
+                                Unduh
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="w-full p-6 text-center text-slate-500 text-sm z-10">
+        &copy; 2025 UnivDownloader. Proyek Edukasi.
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
